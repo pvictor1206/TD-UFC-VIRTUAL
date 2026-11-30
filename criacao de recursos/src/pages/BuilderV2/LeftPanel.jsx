@@ -61,7 +61,7 @@ function ComponentList({ onAdd, search }) {
                   <span className="w-5 shrink-0 text-center text-base">{block.icon}</span>
                   <span className="truncate font-medium">{block.label}</span>
                 </button>
-                <HelpButton definition={block} className="!h-7 !w-7 !text-xs opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100" />
+                <HelpButton definition={block} className="!h-7 !w-7 !text-xs" />
               </div>
             ))}
           </div>
