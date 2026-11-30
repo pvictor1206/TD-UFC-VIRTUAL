@@ -1,4 +1,5 @@
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FormattedText } from '@lesson';
 import MathView from '@lesson/MathView';
 import { LANGUAGES, highlightLines, parseLineRanges } from '@lesson/highlight';
@@ -17,6 +18,10 @@ export { default as InlineText } from './InlineText';
 
 const exec = (cmd) => document.execCommand(cmd, false, null);
 
+// Lugar, na barra do componente selecionado, onde a barra de formatação é desenhada
+// (assim as duas ficam lado a lado, sem uma cobrir a outra).
+export const ToolbarSlotContext = createContext(null);
+
 function FormatButton({ label, onClick, children, className = '' }) {
   return (
     <button
@@ -24,7 +29,7 @@ function FormatButton({ label, onClick, children, className = '' }) {
       onMouseDown={(e) => { e.preventDefault(); onClick(); }} // mantém a seleção do texto
       aria-label={label}
       title={label}
-      className={`flex h-8 w-8 items-center justify-center rounded-md text-sm text-ink hover:bg-lav ${className}`}
+      className={`flex h-6 w-8 items-center justify-center rounded text-sm text-ink hover:bg-lav ${className}`}
     >
       {children}
     </button>
@@ -33,6 +38,7 @@ function FormatButton({ label, onClick, children, className = '' }) {
 
 export function Rich({ value, onChange, className = '', style, placeholder = 'Escreva aqui…' }) {
   const [editing, setEditing] = useState(false);
+  const slot = useContext(ToolbarSlotContext);
   const ref = useRef(null);
   const text = value ?? '';
 
@@ -71,18 +77,29 @@ export function Rich({ value, onChange, className = '', style, placeholder = 'Es
     );
   }
 
+  const toolbar = (
+    <div
+      role="toolbar"
+      aria-label="Formatação do texto"
+      // sem componente selecionado (sem lugar na barra), flutua logo acima do texto
+      className={`flex h-7 items-center gap-0.5 rounded-md border border-gray-200 bg-white px-0.5 shadow-md ${slot ? '' : 'absolute -top-9 left-0 z-40'}`}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <FormatButton label="Negrito (Ctrl+B)" onClick={() => { exec('bold'); commit(); }} className="font-extrabold">B</FormatButton>
+      <FormatButton label="Itálico (Ctrl+I)" onClick={() => { exec('italic'); commit(); }} className="font-serif italic">I</FormatButton>
+      <FormatButton label="Lista com marcadores" onClick={() => { exec('insertUnorderedList'); commit(); }}>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+          <circle cx="2.5" cy="3.5" r="1.3" /><circle cx="2.5" cy="8" r="1.3" /><circle cx="2.5" cy="12.5" r="1.3" />
+          <rect x="6" y="2.7" width="9" height="1.6" rx=".8" /><rect x="6" y="7.2" width="9" height="1.6" rx=".8" /><rect x="6" y="11.7" width="9" height="1.6" rx=".8" />
+        </svg>
+      </FormatButton>
+    </div>
+  );
+
   return (
     <div className="relative">
-      <div className="absolute -top-10 left-0 z-40 flex items-center gap-0.5 rounded-lg border border-gray-200 bg-white p-1 shadow-lg" onMouseDown={(e) => e.preventDefault()} onClick={(e) => e.stopPropagation()}>
-        <FormatButton label="Negrito (Ctrl+B)" onClick={() => { exec('bold'); commit(); }} className="font-extrabold">B</FormatButton>
-        <FormatButton label="Itálico (Ctrl+I)" onClick={() => { exec('italic'); commit(); }} className="font-serif italic">I</FormatButton>
-        <FormatButton label="Lista com marcadores" onClick={() => { exec('insertUnorderedList'); commit(); }}>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
-            <circle cx="2.5" cy="3.5" r="1.3" /><circle cx="2.5" cy="8" r="1.3" /><circle cx="2.5" cy="12.5" r="1.3" />
-            <rect x="6" y="2.7" width="9" height="1.6" rx=".8" /><rect x="6" y="7.2" width="9" height="1.6" rx=".8" /><rect x="6" y="11.7" width="9" height="1.6" rx=".8" />
-          </svg>
-        </FormatButton>
-      </div>
+      {slot ? createPortal(toolbar, slot) : toolbar}
       <div
         ref={ref}
         data-field=""

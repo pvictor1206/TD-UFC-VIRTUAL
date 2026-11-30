@@ -433,3 +433,36 @@ describe('LessonBuilderV2 — arrastar e adicionar (camadas e página)', () => {
     expect(last()?.sections?.[0]?.children ?? [{}]).toHaveLength(1);
   });
 });
+
+describe('LessonBuilderV2 — barra de formatação', () => {
+  it('fica ao lado das ações do componente (na mesma barra), sem flutuar por cima dela', () => {
+    const { block, frame } = setup(lessonWith([{ type: 'intro', text: 'olá' }]));
+    fireEvent.mouseDown(frame());
+    fireEvent.focus(within(block()).getByRole('textbox', { name: 'Escreva o texto…' }));
+    const format = screen.getByRole('toolbar', { name: 'Formatação do texto' });
+    const bar = format.closest('[data-block-toolbar]');
+    expect(bar).toBeTruthy();
+    expect(within(bar).getByTitle('Excluir (Delete)')).toBeTruthy();
+    expect(format.className).not.toContain('absolute');
+    expect(screen.getAllByRole('toolbar', { name: 'Formatação do texto' })).toHaveLength(1);
+  });
+
+  it('some quando se sai do texto', () => {
+    const { block, frame } = setup(lessonWith([{ type: 'intro', text: 'olá' }]));
+    fireEvent.mouseDown(frame());
+    fireEvent.focus(within(block()).getByRole('textbox', { name: 'Escreva o texto…' }));
+    fireEvent.blur(within(block()).getByRole('textbox', { name: 'Escreva o texto…' }));
+    expect(screen.queryByRole('toolbar', { name: 'Formatação do texto' })).toBeNull();
+  });
+});
+
+describe('LessonBuilderV2 — título do capítulo', () => {
+  it('clicar num componente não faz o campo "Rótulo" aparecer (a página não desce); selecionar o capítulo mostra', () => {
+    const { container, frame } = setup(lessonWith([{ type: 'intro', text: 'a' }]));
+    const rotulo = () => within(container.querySelector('[data-chapter="0"]')).queryByRole('textbox', { name: 'Rótulo (ex: HISTÓRIA)' });
+    fireEvent.mouseDown(frame());
+    expect(rotulo()).toBeNull();
+    fireEvent.click(container.querySelector('[data-chapter="0"]'));
+    expect(rotulo()).toBeTruthy();
+  });
+});
