@@ -159,13 +159,13 @@ function BlockFrame({ block, s, c, total, selected, focusKey, ops, onSelect, dra
               aria-label="Ações do componente"
               aria-orientation="horizontal"
               className="absolute bottom-2 left-0 flex h-7 select-none items-center overflow-hidden rounded-md text-xs font-semibold text-white shadow-md"
-              style={{ background: SELECT_COLOR }}
+              style={{ background: SELECT_COLOR, outline: `1px solid ${SELECT_COLOR}` }}
               onClick={(e) => e.stopPropagation()}
             >
               {RICH_TYPES.has(block.type) && (
                 <>
                   <FormatButtons apply={formatter} />
-                  <span aria-hidden className="mx-1 h-4 border-l border-white/60" />
+                  <span aria-hidden className="mr-1 h-full border-l border-black/10" />
                 </>
               )}
               <span

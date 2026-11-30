@@ -47,7 +47,7 @@ export function FormatButtons({ apply }) {
       onMouseDown={(e) => { e.preventDefault(); apply?.(f.command); }} // mantém a seleção do texto
       aria-label={f.label}
       title={apply ? f.label : `${f.label} — clique em um texto para usar`}
-      className={`flex h-7 w-8 shrink-0 items-center justify-center text-sm hover:bg-black/15 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent ${f.className}`}
+      className={`flex h-7 w-8 shrink-0 items-center justify-center bg-white text-sm text-ink hover:bg-lav-soft disabled:cursor-default disabled:text-ink/35 disabled:hover:bg-white ${f.className}`}
     >
       {f.icon}
     </button>
