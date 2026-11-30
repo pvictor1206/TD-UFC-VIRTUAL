@@ -150,13 +150,13 @@ function BlockFrame({ block, s, c, total, selected, focusKey, ops, onSelect, dra
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Barra do componente selecionado (ações + formatação do texto, lado a lado). Fica presa no
-            topo da tela enquanto se rola um componente comprido. */}
+        {/* Barra do componente selecionado: ações e, ao digitar num texto, a formatação (na mesma barra).
+            Fica presa no topo da tela enquanto se rola um componente comprido. */}
         {selected && (
           <div data-block-toolbar className="sticky top-10 z-30 h-0">
-            <div className="absolute bottom-2 left-0 flex items-center gap-2">
+            <div className="absolute bottom-2 left-0 flex items-center">
               <div
-                className="flex h-7 select-none items-center rounded-md text-xs font-semibold text-white shadow-md"
+                className="flex h-7 select-none items-center overflow-hidden rounded-md text-xs font-semibold text-white shadow-md"
                 style={{ background: SELECT_COLOR }}
                 onClick={(e) => e.stopPropagation()}
               >
@@ -171,7 +171,7 @@ function BlockFrame({ block, s, c, total, selected, focusKey, ops, onSelect, dra
                     if (frameRef.current) e.dataTransfer.setDragImage(frameRef.current, 16, 12);
                   }}
                   onDragEnd={() => { dragRef.current = null; clearDrop(); }}
-                  className="flex h-7 w-7 cursor-grab items-center justify-center rounded-l-md hover:bg-black/15 active:cursor-grabbing"
+                  className="flex h-7 w-7 cursor-grab items-center justify-center hover:bg-black/15 active:cursor-grabbing"
                 >
                   ⠿
                 </span>
@@ -183,10 +183,11 @@ function BlockFrame({ block, s, c, total, selected, focusKey, ops, onSelect, dra
                   <button type="button" onClick={() => setOptionsOpen((v) => !v)} aria-expanded={optionsOpen} title="Opções deste componente" className={`${chromeBtn} ${optionsOpen ? 'bg-black/20' : ''}`}>⚙</button>
                 )}
                 {def && <HelpButton definition={def} className="!h-7 !w-7 !rounded-none !border-0 !bg-transparent !text-xs !text-white hover:!bg-black/15" />}
-                <button type="button" onClick={() => ops.removeBlock(s, c)} title="Excluir (Delete)" className={`${chromeBtn} rounded-r-md`}>🗑</button>
+                <button type="button" onClick={() => ops.removeBlock(s, c)} title="Excluir (Delete)" className={chromeBtn}>🗑</button>
+                {/* negrito, itálico e lista entram aqui enquanto se digita. Ficam no fim da barra para
+                    que, ao sumirem, nenhum outro botão mude de lugar no meio de um clique. */}
+                <div ref={setToolbarSlot} className="flex items-center" />
               </div>
-              {/* a formatação do texto aparece aqui enquanto se digita */}
-              <div ref={setToolbarSlot} className="flex items-center" />
             </div>
             {optionsOpen && def && (
               <OptionsPopover

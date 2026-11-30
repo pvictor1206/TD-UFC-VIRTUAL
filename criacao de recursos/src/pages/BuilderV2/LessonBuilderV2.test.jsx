@@ -435,14 +435,14 @@ describe('LessonBuilderV2 — arrastar e adicionar (camadas e página)', () => {
 });
 
 describe('LessonBuilderV2 — barra de formatação', () => {
-  it('fica ao lado das ações do componente (na mesma barra), sem flutuar por cima dela', () => {
+  it('fica dentro da mesma barra das ações do componente, no fim dela', () => {
     const { block, frame } = setup(lessonWith([{ type: 'intro', text: 'olá' }]));
     fireEvent.mouseDown(frame());
     fireEvent.focus(within(block()).getByRole('textbox', { name: 'Escreva o texto…' }));
     const format = screen.getByRole('toolbar', { name: 'Formatação do texto' });
-    const bar = format.closest('[data-block-toolbar]');
-    expect(bar).toBeTruthy();
-    expect(within(bar).getByTitle('Excluir (Delete)')).toBeTruthy();
+    const bar = screen.getByTitle('Excluir (Delete)').parentElement;
+    expect(bar.contains(format)).toBe(true);
+    expect(bar.lastElementChild.contains(format)).toBe(true);
     expect(format.className).not.toContain('absolute');
     expect(screen.getAllByRole('toolbar', { name: 'Formatação do texto' })).toHaveLength(1);
   });
