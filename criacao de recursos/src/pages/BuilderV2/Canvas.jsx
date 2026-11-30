@@ -4,9 +4,9 @@ import SchemaField from '../Builder/SchemaField';
 import HelpButton from '../Builder/HelpButton';
 import { BuilderContext } from '../Builder/BuilderContext';
 import InlineText from './InlineText';
-import { Area, ToolbarSlotContext } from './fields';
+import { Area, FormatButtons, FormatContext } from './fields';
 import SpacingField from './SpacingField';
-import { BLOCK_EDITORS, OPTION_KEYS } from './blocks';
+import { BLOCK_EDITORS, OPTION_KEYS, RICH_TYPES } from './blocks';
 import { DRAG_NEW, DRAG_MOVE, DRAG_CHAPTER, SELECT_COLOR } from './LeftPanel';
 import { kids } from './lessonOps';
 
@@ -99,7 +99,7 @@ function OptionsPopover({ block, def, hasEditor, canEditSpacing, onChange, onClo
   );
 }
 
-const chromeBtn = 'flex h-7 w-7 items-center justify-center text-sm hover:bg-black/15 disabled:opacity-40 disabled:hover:bg-transparent';
+const chromeBtn = 'flex h-7 w-8 shrink-0 items-center justify-center text-sm hover:bg-black/15 disabled:opacity-40 disabled:hover:bg-transparent';
 
 function BlockFrame({ block, s, c, total, selected, focusKey, ops, onSelect, dragRef, clearDrop }) {
   const { canEditSpacing } = useContext(BuilderContext);
@@ -109,7 +109,7 @@ function BlockFrame({ block, s, c, total, selected, focusKey, ops, onSelect, dra
   const contentRef = useRef(null);
   const [empty, setEmpty] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [toolbarSlot, setToolbarSlot] = useState(null); // lugar da barra de formatação, ao lado das ações
+  const [formatter, setFormatter] = useState(null); // formata o texto que está sendo digitado (ou null)
 
   // (só para componentes sem editor próprio) aviso quando não há nada para mostrar
   useEffect(() => {
@@ -150,44 +150,47 @@ function BlockFrame({ block, s, c, total, selected, focusKey, ops, onSelect, dra
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Barra do componente selecionado: ações e, ao digitar num texto, a formatação (na mesma barra).
-            Fica presa no topo da tela enquanto se rola um componente comprido. */}
+        {/* Barra deitada, acima do componente selecionado: primeiro a formatação do texto, depois as
+            ações. Fica presa no topo da tela enquanto se rola um componente comprido. */}
         {selected && (
           <div data-block-toolbar className="sticky top-10 z-30 h-0">
-            <div className="absolute bottom-2 left-0 flex items-center">
-              <div
-                className="flex h-7 select-none items-center overflow-hidden rounded-md text-xs font-semibold text-white shadow-md"
-                style={{ background: SELECT_COLOR }}
-                onClick={(e) => e.stopPropagation()}
+            <div
+              role="toolbar"
+              aria-label="Ações do componente"
+              aria-orientation="horizontal"
+              className="absolute bottom-2 left-0 flex h-7 select-none items-center overflow-hidden rounded-md text-xs font-semibold text-white shadow-md"
+              style={{ background: SELECT_COLOR }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {RICH_TYPES.has(block.type) && (
+                <>
+                  <FormatButtons apply={formatter} />
+                  <span aria-hidden className="mx-1 h-4 border-l border-white/60" />
+                </>
+              )}
+              <span
+                draggable
+                title={`${def?.label || 'Componente'} — arraste para mover`}
+                onDragStart={(e) => {
+                  dragRef.current = { kind: 'block', s, c };
+                  e.dataTransfer.setData(DRAG_MOVE, '1');
+                  e.dataTransfer.setData('text/plain', def?.label || '');
+                  e.dataTransfer.effectAllowed = 'move';
+                  if (frameRef.current) e.dataTransfer.setDragImage(frameRef.current, 16, 12);
+                }}
+                onDragEnd={() => { dragRef.current = null; clearDrop(); }}
+                className="flex h-7 w-8 shrink-0 cursor-grab items-center justify-center hover:bg-black/15 active:cursor-grabbing"
               >
-                <span
-                  draggable
-                  title="Arraste para mover este componente"
-                  onDragStart={(e) => {
-                    dragRef.current = { kind: 'block', s, c };
-                    e.dataTransfer.setData(DRAG_MOVE, '1');
-                    e.dataTransfer.setData('text/plain', def?.label || '');
-                    e.dataTransfer.effectAllowed = 'move';
-                    if (frameRef.current) e.dataTransfer.setDragImage(frameRef.current, 16, 12);
-                  }}
-                  onDragEnd={() => { dragRef.current = null; clearDrop(); }}
-                  className="flex h-7 w-7 cursor-grab items-center justify-center hover:bg-black/15 active:cursor-grabbing"
-                >
-                  ⠿
-                </span>
-                <span className="whitespace-nowrap px-1.5">{def?.icon} {def?.label}</span>
-                <button type="button" disabled={c === 0} onClick={() => ops.moveBlockBy(s, c, -1)} title="Mover para cima" className={chromeBtn}>↑</button>
-                <button type="button" disabled={c === total - 1} onClick={() => ops.moveBlockBy(s, c, 1)} title="Mover para baixo" className={chromeBtn}>↓</button>
-                <button type="button" onClick={() => ops.duplicateBlock(s, c)} title="Duplicar" className={chromeBtn}>⧉</button>
-                {hasOptions && (
-                  <button type="button" onClick={() => setOptionsOpen((v) => !v)} aria-expanded={optionsOpen} title="Opções deste componente" className={`${chromeBtn} ${optionsOpen ? 'bg-black/20' : ''}`}>⚙</button>
-                )}
-                {def && <HelpButton definition={def} className="!h-7 !w-7 !rounded-none !border-0 !bg-transparent !text-xs !text-white hover:!bg-black/15" />}
-                <button type="button" onClick={() => ops.removeBlock(s, c)} title="Excluir (Delete)" className={chromeBtn}>🗑</button>
-                {/* negrito, itálico e lista entram aqui enquanto se digita. Ficam no fim da barra para
-                    que, ao sumirem, nenhum outro botão mude de lugar no meio de um clique. */}
-                <div ref={setToolbarSlot} className="flex items-center" />
-              </div>
+                ⠿
+              </span>
+              <button type="button" disabled={c === 0} onClick={() => ops.moveBlockBy(s, c, -1)} title="Mover para cima" className={chromeBtn}>↑</button>
+              <button type="button" disabled={c === total - 1} onClick={() => ops.moveBlockBy(s, c, 1)} title="Mover para baixo" className={chromeBtn}>↓</button>
+              <button type="button" onClick={() => ops.duplicateBlock(s, c)} title="Duplicar" className={chromeBtn}>⧉</button>
+              {hasOptions && (
+                <button type="button" onClick={() => setOptionsOpen((v) => !v)} aria-expanded={optionsOpen} title="Opções deste componente" className={`${chromeBtn} ${optionsOpen ? 'bg-black/20' : ''}`}>⚙</button>
+              )}
+              {def && <HelpButton definition={def} className="!h-7 !w-8 !rounded-none !border-0 !bg-transparent !text-xs !text-white hover:!bg-black/15" />}
+              <button type="button" onClick={() => ops.removeBlock(s, c)} title="Excluir (Delete)" className={chromeBtn}>🗑</button>
             </div>
             {optionsOpen && def && (
               <OptionsPopover
@@ -205,9 +208,9 @@ function BlockFrame({ block, s, c, total, selected, focusKey, ops, onSelect, dra
         <div ref={contentRef} className={spaced ? '[&>*]:my-0!' : ''}>
           <BlockBoundary resetKey={block}>
             {Editor ? (
-              <ToolbarSlotContext.Provider value={selected ? toolbarSlot : null}>
+              <FormatContext.Provider value={setFormatter}>
                 <Editor block={block} selected={selected} onChange={(b) => ops.changeBlock(s, c, b)} />
-              </ToolbarSlotContext.Provider>
+              </FormatContext.Provider>
             ) : (
               <RenderedBlock block={block} />
             )}

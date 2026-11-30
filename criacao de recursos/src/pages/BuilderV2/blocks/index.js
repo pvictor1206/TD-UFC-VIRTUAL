@@ -34,6 +34,11 @@ export const BLOCK_EDITORS = {
   code_quiz: CodeQuizEditor,
 };
 
+// Componentes com texto formatável (negrito, itálico, lista): só eles mostram esses botões na barra.
+export const RICH_TYPES = new Set([
+  'intro', 'callout', 'dropdown_group', 'bullet_cards', 'glossary', 'formula', 'step_by_step', 'code_quiz',
+]);
+
 // O que NÃO é texto/itens e por isso fica na engrenagem ⚙ do componente (campos do catálogo).
 // Os demais campos se editam direto no componente.
 export const OPTION_KEYS = {

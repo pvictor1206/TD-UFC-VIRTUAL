@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { FormattedText } from '@lesson';
 import MathView from '@lesson/MathView';
 import { LANGUAGES, highlightLines, parseLineRanges } from '@lesson/highlight';
@@ -14,31 +13,50 @@ export { default as InlineText } from './InlineText';
 
 // ---------------------------------------------------------------------------
 // Texto formatado (negrito, itálico, lista): parado, mostra o texto como o aluno vê;
-// ao clicar vira editável no mesmo lugar, com uma barrinha de formatação.
+// ao clicar vira editável no mesmo lugar; os botões de formatação ficam na barra do componente.
 
 const exec = (cmd) => document.execCommand(cmd, false, null);
 
-// Lugar, dentro da barra do componente selecionado, onde entram os botões de formatação
-// (uma barra só: ações do componente + negrito, itálico e lista).
-export const ToolbarSlotContext = createContext(null);
+// Quem está sendo digitado entrega aqui a função de formatar; a barra do componente usa nos botões.
+export const FormatContext = createContext(null);
 
-function FormatButton({ label, onClick, children, className = '' }) {
-  return (
+const FORMATS = [
+  { command: 'bold', label: 'Negrito (Ctrl+B)', className: 'font-extrabold', icon: 'B' },
+  { command: 'italic', label: 'Itálico (Ctrl+I)', className: 'font-serif italic', icon: 'I' },
+  {
+    command: 'insertUnorderedList',
+    label: 'Lista com marcadores',
+    className: '',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+        <circle cx="2.5" cy="3.5" r="1.3" /><circle cx="2.5" cy="8" r="1.3" /><circle cx="2.5" cy="12.5" r="1.3" />
+        <rect x="6" y="2.7" width="9" height="1.6" rx=".8" /><rect x="6" y="7.2" width="9" height="1.6" rx=".8" /><rect x="6" y="11.7" width="9" height="1.6" rx=".8" />
+      </svg>
+    ),
+  },
+];
+
+// Negrito, itálico e lista. Sem "apply" (ninguém digitando) ficam apagados, mas no mesmo lugar,
+// para os outros botões da barra não mudarem de posição.
+export function FormatButtons({ apply }) {
+  return FORMATS.map((f) => (
     <button
+      key={f.command}
       type="button"
-      onMouseDown={(e) => { e.preventDefault(); onClick(); }} // mantém a seleção do texto
-      aria-label={label}
-      title={label}
-      className={`flex h-7 w-7 items-center justify-center text-sm ${className}`}
+      disabled={!apply}
+      onMouseDown={(e) => { e.preventDefault(); apply?.(f.command); }} // mantém a seleção do texto
+      aria-label={f.label}
+      title={apply ? f.label : `${f.label} — clique em um texto para usar`}
+      className={`flex h-7 w-8 shrink-0 items-center justify-center text-sm hover:bg-black/15 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent ${f.className}`}
     >
-      {children}
+      {f.icon}
     </button>
-  );
+  ));
 }
 
 export function Rich({ value, onChange, className = '', style, placeholder = 'Escreva aqui…' }) {
   const [editing, setEditing] = useState(false);
-  const slot = useContext(ToolbarSlotContext);
+  const setFormatter = useContext(FormatContext);
   const ref = useRef(null);
   const text = value ?? '';
 
@@ -57,11 +75,22 @@ export function Rich({ value, onChange, className = '', style, placeholder = 'Es
   }, [editing]);
 
   const commit = () => { if (ref.current) onChange(htmlToMarkup(ref.current)); };
+  const commitRef = useRef(commit);
+  commitRef.current = commit;
+
+  // enquanto se digita aqui, os botões de formatação da barra do componente agem neste texto
+  useEffect(() => {
+    if (!editing || !setFormatter) return undefined;
+    const apply = (command) => { exec(command); commitRef.current(); };
+    setFormatter(() => apply);
+    return () => setFormatter((current) => (current === apply ? null : current));
+  }, [editing, setFormatter]);
 
   if (!editing) {
     return (
       <div
         data-field=""
+        data-rich=""
         tabIndex={0}
         role="textbox"
         aria-label={placeholder}
@@ -77,34 +106,8 @@ export function Rich({ value, onChange, className = '', style, placeholder = 'Es
     );
   }
 
-  // dentro da barra azul do componente os botões são brancos; sem barra, flutuam numa caixinha clara
-  const tone = slot ? 'text-white hover:bg-black/15' : 'text-ink hover:bg-lav';
-  const toolbar = (
-    <div
-      role="toolbar"
-      aria-label="Formatação do texto"
-      className={
-        slot
-          ? 'ml-0.5 flex h-7 items-center border-l border-white/50 pl-0.5'
-          : 'absolute -top-9 left-0 z-40 flex h-7 items-center overflow-hidden rounded-md border border-gray-200 bg-white shadow-md'
-      }
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={(e) => e.stopPropagation()}
-    >
-      <FormatButton label="Negrito (Ctrl+B)" onClick={() => { exec('bold'); commit(); }} className={`${tone} font-extrabold`}>B</FormatButton>
-      <FormatButton label="Itálico (Ctrl+I)" onClick={() => { exec('italic'); commit(); }} className={`${tone} font-serif italic`}>I</FormatButton>
-      <FormatButton label="Lista com marcadores" onClick={() => { exec('insertUnorderedList'); commit(); }} className={tone}>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
-          <circle cx="2.5" cy="3.5" r="1.3" /><circle cx="2.5" cy="8" r="1.3" /><circle cx="2.5" cy="12.5" r="1.3" />
-          <rect x="6" y="2.7" width="9" height="1.6" rx=".8" /><rect x="6" y="7.2" width="9" height="1.6" rx=".8" /><rect x="6" y="11.7" width="9" height="1.6" rx=".8" />
-        </svg>
-      </FormatButton>
-    </div>
-  );
-
   return (
     <div className="relative">
-      {slot ? createPortal(toolbar, slot) : toolbar}
       <div
         ref={ref}
         data-field=""

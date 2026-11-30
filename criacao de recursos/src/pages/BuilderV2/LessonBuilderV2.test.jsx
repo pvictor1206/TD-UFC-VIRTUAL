@@ -2,7 +2,7 @@ import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import LessonBuilderV2 from './LessonBuilderV2';
 import * as L from './lessonOps';
-import { BLOCK_EDITORS } from './blocks';
+import { BLOCK_EDITORS, RICH_TYPES } from './blocks';
 import { SAMPLE_LESSON, SECTION_CATALOG, createBlankLesson } from '@lesson';
 
 beforeEach(() => {
@@ -434,25 +434,66 @@ describe('LessonBuilderV2 — arrastar e adicionar (camadas e página)', () => {
   });
 });
 
-describe('LessonBuilderV2 — barra de formatação', () => {
-  it('fica dentro da mesma barra das ações do componente, no fim dela', () => {
-    const { block, frame } = setup(lessonWith([{ type: 'intro', text: 'olá' }]));
+describe('LessonBuilderV2 — barra do componente', () => {
+  const barra = () => screen.getByRole('toolbar', { name: 'Ações do componente' });
+  const nomes = () => [...barra().children].map((el) => el.getAttribute('aria-label') || el.getAttribute('title')).filter(Boolean);
+
+  it('é uma barra deitada: primeiro negrito, itálico e lista; depois os outros ícones', () => {
+    const { frame } = setup(lessonWith([{ type: 'intro', text: 'olá' }]));
     fireEvent.mouseDown(frame());
-    fireEvent.focus(within(block()).getByRole('textbox', { name: 'Escreva o texto…' }));
-    const format = screen.getByRole('toolbar', { name: 'Formatação do texto' });
-    const bar = screen.getByTitle('Excluir (Delete)').parentElement;
-    expect(bar.contains(format)).toBe(true);
-    expect(bar.lastElementChild.contains(format)).toBe(true);
-    expect(format.className).not.toContain('absolute');
-    expect(screen.getAllByRole('toolbar', { name: 'Formatação do texto' })).toHaveLength(1);
+    expect(barra().getAttribute('aria-orientation')).toBe('horizontal');
+    expect(barra().className).not.toContain('flex-col');
+    const ordem = nomes();
+    expect(ordem.slice(0, 3).map((n) => n.split(' ')[0])).toEqual(['Negrito', 'Itálico', 'Lista']);
+    expect(ordem[3]).toContain('arraste para mover');
+    expect(ordem.slice(4, 7)).toEqual(['Mover para cima', 'Mover para baixo', 'Duplicar']);
+    expect(ordem.at(-1)).toBe('Excluir (Delete)');
   });
 
-  it('some quando se sai do texto', () => {
+  it('a formatação fica apagada até se digitar num texto, sem mudar nada de lugar', () => {
     const { block, frame } = setup(lessonWith([{ type: 'intro', text: 'olá' }]));
     fireEvent.mouseDown(frame());
+    const negrito = () => screen.getByRole('button', { name: 'Negrito (Ctrl+B)' });
+    const antes = barra().children.length;
+    expect(negrito().disabled).toBe(true);
     fireEvent.focus(within(block()).getByRole('textbox', { name: 'Escreva o texto…' }));
+    expect(negrito().disabled).toBe(false);
+    expect(barra().children.length).toBe(antes);
     fireEvent.blur(within(block()).getByRole('textbox', { name: 'Escreva o texto…' }));
-    expect(screen.queryByRole('toolbar', { name: 'Formatação do texto' })).toBeNull();
+    expect(negrito().disabled).toBe(true);
+    expect(barra().children.length).toBe(antes);
+  });
+
+  it('o botão de negrito age no texto que está sendo digitado', async () => {
+    const { block, frame, last } = setup(lessonWith([{ type: 'intro', text: 'olá' }]));
+    fireEvent.mouseDown(frame());
+    fireEvent.focus(within(block()).getByRole('textbox', { name: 'Escreva o texto…' }));
+    const editor = within(block()).getByRole('textbox', { name: 'Escreva o texto…' });
+    document.execCommand = vi.fn(() => { editor.innerHTML = '<div><b>olá</b></div>'; return true; });
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'Negrito (Ctrl+B)' }));
+    await flush();
+    expect(document.execCommand).toHaveBeenCalledWith('bold', false, null);
+    expect(last().sections[0].children[0].text).toBe('**olá**');
+    delete document.execCommand;
+  });
+
+  it('componente sem texto formatável não mostra negrito/itálico', () => {
+    const { frame } = setup(lessonWith([{ type: 'video', title: '', source: 'youtube', videoId: '', driveId: '' }]));
+    fireEvent.mouseDown(frame());
+    expect(screen.queryByRole('button', { name: 'Negrito (Ctrl+B)' })).toBeNull();
+    expect(barra()).toBeTruthy();
+  });
+
+  it('todo componente que tem texto formatável está marcado para mostrar a formatação', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { container } = setup(SAMPLE_LESSON);
+    const flat = SAMPLE_LESSON.sections.flatMap((s) => s.children);
+    const comTexto = [...container.querySelectorAll('[data-s][data-c]')]
+      .map((el, i) => (el.querySelector('[data-rich]') ? flat[i].type : null))
+      .filter(Boolean);
+    expect(comTexto.length).toBeGreaterThan(3);
+    comTexto.forEach((tipo) => expect(RICH_TYPES.has(tipo), tipo).toBe(true));
+    spy.mockRestore();
   });
 });
 
