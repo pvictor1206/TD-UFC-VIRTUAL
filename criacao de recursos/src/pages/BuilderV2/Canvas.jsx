@@ -1,7 +1,7 @@
 import { Component, memo, useContext, useEffect, useRef, useState } from 'react';
 import { renderSection, getSectionDefinition, lessonThemeStyle, spacingValue } from '@lesson';
 import SchemaField from '../Builder/SchemaField';
-import HelpButton from '../Builder/HelpButton';
+import HelpButton from './HelpV2';
 import { BuilderContext } from '../Builder/BuilderContext';
 import InlineText from './InlineText';
 import { Area, FormatButtons, FormatContext } from './fields';

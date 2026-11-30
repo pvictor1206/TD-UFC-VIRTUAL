@@ -507,3 +507,37 @@ describe('LessonBuilderV2 — título do capítulo', () => {
     expect(rotulo()).toBeTruthy();
   });
 });
+
+describe('LessonBuilderV2 — tutorial (?)', () => {
+  it('todo componente da lista tem tutorial próprio do Editor V2 e exemplo editável', async () => {
+    const { HELP_V2 } = await import('./tutorialTexts');
+    const { BLOCK_EXAMPLES } = await import('../Builder/blockExamples');
+    for (const def of SECTION_CATALOG.filter((d) => d.type !== 'section')) {
+      expect(HELP_V2[def.type]?.steps?.length, def.type).toBeGreaterThan(0);
+      expect(BLOCK_EXAMPLES[def.type], def.type).toBeTruthy();
+      expect(BLOCK_EDITORS[def.type], def.type).toBeTruthy();
+    }
+  });
+
+  it('abre pelo "?" da lista com o exemplo editável e o passo a passo, sem mexer na aula', async () => {
+    const { last } = setup(lessonWith([{ type: 'intro', text: 'olá' }]));
+    await flush();
+    const antes = last();
+    fireEvent.click(screen.getByRole('button', { name: 'Ajuda sobre o bloco Bloco com texto' }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Experimente aqui')).toBeTruthy();
+    expect(within(dialog).getByText('Passo a passo')).toBeTruthy();
+    expect(within(dialog).getByText('A barra azul do componente')).toBeTruthy();
+    // o exemplo se edita como na página
+    const texto = within(dialog).getByRole('textbox', { name: 'Escreva o texto…' });
+    fireEvent.focus(texto);
+    const editor = within(dialog).getByRole('textbox', { name: 'Escreva o texto…' });
+    expect(within(dialog).getByRole('button', { name: 'Negrito (Ctrl+B)' }).disabled).toBe(false);
+    editor.textContent = 'mudei só no exemplo';
+    fireEvent.input(editor);
+    await flush();
+    expect(last()).toBe(antes);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Fechar ajuda' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});

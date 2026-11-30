@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SECTION_CATALOG, GROUPS, getSectionDefinition } from '@lesson';
-import HelpButton from '../Builder/HelpButton';
+import HelpButton from './HelpV2';
 import { kids, previewOf, sectionLabel } from './lessonOps';
 
 // Tipos de dado usados no arrastar-e-soltar.
