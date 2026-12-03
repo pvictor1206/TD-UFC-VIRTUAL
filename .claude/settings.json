@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(cd ..; if \\(-not \\(Test-Path node_modules\\)\\) { npm ci 2>&1 | Select-Object -Last 2 }; npm run build 2>&1 | Select-Object -Last 4; git status --short)",
+      "PowerShell(git check-ignore -v .env)",
+      "PowerShell(gh api repos/pvictor1206/TD-UFC-VIRTUAL/pages 2>&1)",
+      "PowerShell(\\(Invoke-WebRequest -UseBasicParsing https://api.github.com/repos/pvictor1206/TD-UFC-VIRTUAL/pages\\).Content 2>&1; \\(Invoke-WebRequest -UseBasicParsing -Method Head https://pvictor1206.github.io/TD-UFC-VIRTUAL/\\).StatusCode)",
+      "PowerShell(git fetch -q origin 2>&1)",
+      "PowerShell(git push origin main 2>&1)",
+      "PowerShell(git config --show-origin --get-all credential.helper)",
+      "PowerShell($env:GIT_TERMINAL_PROMPT='1'; $env:GCM_INTERACTIVE='always'; git push origin main 2>&1 | Select-Object -Last 4)",
+      "PowerShell(\\(Invoke-WebRequest -UseBasicParsing \"https://pvictor1206.github.io/TD-UFC-VIRTUAL/?t=$\\(Get-Random\\)\"\\).Content | Select-String -Pattern \"app-[\\\\w-]+\\\\.css\" -AllMatches | ForEach-Object { $_.Matches.Value })",
+      "PowerShell(Get-ChildItem \"criacao de recursos\\\\src\\\\pages\\\\BuilderV2\" -Recurse -File | Select-Object @{n='f';e={$_.FullName.Substring\\($_.FullName.IndexOf\\('BuilderV2'\\)\\)}}, Length; \\(Get-Content \"criacao de recursos\\\\src\\\\pages\\\\Builder\\\\blockHelp.js\" | Measure-Object -Line\\).Lines; \\(Get-Content \"criacao de recursos\\\\src\\\\pages\\\\Builder\\\\blockExamples.js\" | Measure-Object -Line\\).Lines)",
+      "PowerShell(Move-Item src\\\\pages\\\\BuilderV2\\\\helpV2.js src\\\\pages\\\\BuilderV2\\\\tutorialTexts.js; \\(Get-Content -Raw -Encoding utf8 src\\\\pages\\\\BuilderV2\\\\HelpV2.jsx\\).Replace\\(\"from './helpV2'\", \"from './tutorialTexts'\"\\) | Set-Content -NoNewline -Encoding utf8 src\\\\pages\\\\BuilderV2\\\\HelpV2.jsx; \\(Get-Content -Raw -Encoding utf8 src\\\\pages\\\\BuilderV2\\\\LessonBuilderV2.test.jsx\\).Replace\\(\"import\\('./helpV2'\\)\", \"import\\('./tutorialTexts'\\)\"\\) | Set-Content -NoNewline -Encoding utf8 src\\\\pages\\\\BuilderV2\\\\LessonBuilderV2.test.jsx; npx vitest run src/pages/BuilderV2 2>&1 | Select-String \"Test Files|Tests |×|AssertionError|Error:\" | Select-Object -First 15)",
+      "PowerShell(foreach \\($f in 'src\\\\pages\\\\BuilderV2\\\\HelpV2.jsx','src\\\\pages\\\\BuilderV2\\\\LessonBuilderV2.test.jsx'\\) { $p = \\(Resolve-Path $f\\).Path; $t = [IO.File]::ReadAllText\\($p\\); [IO.File]::WriteAllText\\($p, $t.TrimStart\\([char]0xFEFF\\), \\(New-Object Text.UTF8Encoding $false\\)\\) }; git diff --stat)"
+    ]
+  }
+}
