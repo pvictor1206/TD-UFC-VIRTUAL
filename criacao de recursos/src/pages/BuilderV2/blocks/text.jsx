@@ -89,7 +89,7 @@ export function ConclusionEditor({ block, onChange }) {
   return (
     <section className="my-12">
       <div className="rounded-[6px] border-l-[6px] border-lav-bar bg-lav-soft p-5 md:p-6">
-        <Area value={block.text} onChange={set('text')} placeholder="Escreva a citação de destaque…" className="mb-3 text-center text-[15px] italic leading-relaxed text-[#1b1b3a] md:text-[16px]" />
+        <Rich value={block.text} onChange={set('text')} placeholder="Escreva a citação de destaque…" className="mb-3 text-center text-[15px] italic leading-relaxed text-[#1b1b3a] md:text-[16px]" />
         <p className="text-right text-sm italic text-[#1b1b3a]/70">
           <InlineText value={block.author} onChange={set('author')} placeholder="Autor (opcional)" className="inline-block min-w-[6rem]" />
         </p>

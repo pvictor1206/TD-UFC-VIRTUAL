@@ -40,6 +40,22 @@ describe('LessonRenderer', () => {
     expect(screen.getByText('prisão').closest('.grid').textContent).not.toContain('•');
   });
 
+  it('citação de destaque mostra negrito e lista com marcadores', () => {
+    const { container } = render(
+      <LessonRenderer
+        content={{
+          aula: '1', titulo: 'T', objetivo: '',
+          sections: [{ type: 'conclusion', text: 'A **técnica** se enraíza em:\n• culturas\n• corpos', author: 'Yuk Hui' }],
+        }}
+      />,
+    );
+    expect(container.querySelector('strong').textContent).toBe('técnica');
+    expect(screen.getByText('culturas')).toBeInTheDocument();
+    expect(screen.getAllByText('●')).toHaveLength(2);
+    expect(screen.getByText('Yuk Hui')).toBeInTheDocument();
+    expect(container.querySelector('p p, p div')).toBeNull(); // nada de bloco dentro de <p>
+  });
+
   it('has a default value factory for every catalog entry that includes its own type', () => {
     SECTION_CATALOG.forEach((definition) => {
       const data = definition.defaultData();

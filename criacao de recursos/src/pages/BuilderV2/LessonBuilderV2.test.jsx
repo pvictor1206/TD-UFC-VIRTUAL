@@ -273,6 +273,23 @@ describe('LessonBuilderV2 — editando dentro do próprio componente', () => {
     expect(last().sections[0].children[0].rows[0]).toEqual({ left: '', right: '• um\n• **dois**' });
   });
 
+  it('citação de destaque: aceita negrito e lista com marcadores, e mostra como o aluno vê', async () => {
+    const { block, frame, last } = setup(lessonWith([{ type: 'conclusion', text: '', author: '' }]));
+    fireEvent.mouseDown(frame());
+    const negrito = () => screen.getByRole('button', { name: 'Negrito (Ctrl+B)' });
+    expect(negrito().disabled).toBe(true);
+    fireEvent.focus(within(block()).getByRole('textbox', { name: 'Escreva a citação de destaque…' }));
+    expect(negrito().disabled).toBe(false);
+    const editor = within(block()).getByRole('textbox', { name: 'Escreva a citação de destaque…' });
+    editor.innerHTML = '<div>A <b>técnica</b> se enraíza em:</div><ul><li>culturas</li><li>corpos</li></ul>';
+    fireEvent.input(editor);
+    fireEvent.blur(editor);
+    await flush();
+    expect(last().sections[0].children[0].text).toBe('A **técnica** se enraíza em:\n• culturas\n• corpos');
+    expect(block().querySelector('strong').textContent).toBe('técnica');
+    expect(within(block()).getAllByText('●')).toHaveLength(2);
+  });
+
   it('tabelas mostram negrito, itálico e lista na barra do componente', () => {
     const { block, frame } = setup(lessonWith([{ type: 'data_table', headers: ['A'], rows: [['1']] }]));
     fireEvent.mouseDown(frame());

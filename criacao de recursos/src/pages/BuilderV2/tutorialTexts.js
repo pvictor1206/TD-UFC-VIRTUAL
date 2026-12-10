@@ -122,7 +122,11 @@ export const HELP_V2 = {
   conclusion: {
     what: 'Frase curta em destaque, centralizada, com o autor opcional.',
     when: 'Fechar um tópico ou a aula com uma frase de efeito ou uma síntese.',
-    steps: ['Clique no centro do cartão e escreva a frase.', 'Se a frase for de alguém, clique em "Autor (opcional)" e escreva o nome.'],
+    steps: [
+      'Clique no centro do cartão e escreva a frase. Enter pula de linha.',
+      'Para negrito ou lista: selecione o trecho e use os botões B e lista da barra do componente (ou Ctrl+B). A citação já fica toda em itálico.',
+      'Se a frase for de alguém, clique em "Autor (opcional)" e escreva o nome.',
+    ],
     tips: ['Prefira uma ou duas frases.', 'Para citações acadêmicas com referência completa, use a caixa de referência.'],
   },
   quiz: {

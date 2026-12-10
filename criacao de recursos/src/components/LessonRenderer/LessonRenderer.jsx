@@ -242,7 +242,7 @@ export function renderSection(section, index) {
     case 'conclusion':
       return (
         <section key={index} className="my-12">
-          <QuoteCard quote={section.text} author={section.author} />
+          <QuoteCard quote={<FormattedText text={section.text} />} author={section.author} />
         </section>
       );
 

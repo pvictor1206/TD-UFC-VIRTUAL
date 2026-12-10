@@ -65,7 +65,8 @@ describe('quebras de linha na aula do aluno', () => {
       />
     );
     ['obj1', 'cit1', 'ref1', 'cta1', 'q1'].forEach((inicio) => {
-      const el = [...container.querySelectorAll('p, h3')].find((n) => n.textContent.includes(inicio));
+      // o elemento mais interno com o texto (a citação aceita lista, então fica numa <div>)
+      const el = [...container.querySelectorAll('p, h3, div')].filter((n) => n.textContent.includes(inicio)).at(-1);
       expect(el.className, inicio).toContain('whitespace-pre-line');
     });
   });
