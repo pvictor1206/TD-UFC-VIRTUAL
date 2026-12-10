@@ -95,7 +95,8 @@ export const HELP_V2 = {
     what: 'Tabela com cabeçalho e várias linhas e colunas.',
     when: 'Dados, definições ou qualquer informação que fique mais clara em colunas.',
     steps: [
-      'Clique em qualquer célula (inclusive no cabeçalho) e escreva.',
+      'Clique em qualquer célula (inclusive no cabeçalho) e escreva. Nas células, Enter pula de linha.',
+      'Dentro de uma célula: para negrito, itálico ou lista com marcadores, selecione o trecho e use os botões B, I e lista da barra do componente.',
       '"+ Linha" e "+ Coluna", abaixo da tabela, aumentam a tabela.',
       'Passe o mouse: o ✕ no cabeçalho remove a coluna e o ✕ no fim da linha remove a linha.',
     ],
@@ -106,7 +107,8 @@ export const HELP_V2 = {
     when: 'Contrastes diretos, como presencial x EaD ou vantagens x desvantagens.',
     steps: [
       'Clique nos títulos das duas colunas e escreva.',
-      'Em cada linha, escreva o item da esquerda e o correspondente da direita.',
+      'Em cada linha, escreva o item da esquerda e o correspondente da direita. Enter pula de linha.',
+      FORMAT,
       '"+ Adicionar linha" cria outra. O ✕ (ao passar o mouse) remove a linha.',
     ],
     tips: ['Cada linha deve comparar o mesmo aspecto dos dois lados.', 'Para mais de dois conceitos, use a tabela de dados.'],

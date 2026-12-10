@@ -124,7 +124,7 @@ export function DataTableEditor({ block, onChange }) {
                 <tr key={r} className={`group/item relative ${r % 2 === 0 ? 'bg-lav-soft' : 'bg-lav-mid'}`}>
                   {row.map((cell, c) => (
                     <td key={c} className="relative px-5 py-3 text-center text-sm text-ink">
-                      <InlineText value={cell} onChange={(v) => setCell(r, c, v)} placeholder="—" className="block" />
+                      <Rich value={cell} onChange={(v) => setCell(r, c, v)} placeholder="—" className="text-left" />
                       {c === cols - 1 && <RemoveX onClick={() => removeRow(r)} title="Remover linha" inside />}
                     </td>
                   ))}
@@ -167,10 +167,10 @@ export function ComparisonTableEditor({ block, onChange }) {
                 style={{ backgroundColor: i % 2 === 1 ? COMPARE.zebra : COMPARE.zebraTwo, borderTop: `1px solid ${COMPARE.border}` }}
               >
                 <div className="px-4 py-3 text-center">
-                  <InlineText value={row.left} onChange={(v) => list.patchItem(i, { left: v })} placeholder="—" className="block" />
+                  <Rich value={row.left} onChange={(v) => list.patchItem(i, { left: v })} placeholder="—" />
                 </div>
                 <div className="px-4 py-3 text-center" style={{ borderLeft: `3px solid ${COMPARE.divider}` }}>
-                  <InlineText value={row.right} onChange={(v) => list.patchItem(i, { right: v })} placeholder="—" className="block" />
+                  <Rich value={row.right} onChange={(v) => list.patchItem(i, { right: v })} placeholder="—" />
                 </div>
                 <RemoveX onClick={() => list.remove(i)} title="Remover linha" inside />
               </div>

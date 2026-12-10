@@ -218,7 +218,10 @@ export function renderSection(section, index) {
           <ComparisonTable
             leftHeader={section.leftHeader}
             rightHeader={section.rightHeader}
-            rows={section.rows || []}
+            rows={(section.rows || []).map((row) => ({
+              left: <FormattedText text={row.left} />,
+              right: <FormattedText text={row.right} />,
+            }))}
           />
         </section>
       );

@@ -241,9 +241,45 @@ describe('LessonBuilderV2 — editando dentro do próprio componente', () => {
     const t = last().sections[0].children[0];
     expect(t.headers).toHaveLength(3);
     expect(t.rows).toEqual([['1', '2', ''], ['', '', '']]);
+    fireEvent.focus(within(block()).getAllByRole('textbox', { name: '—' })[0]);
     type(within(block()).getAllByRole('textbox', { name: '—' })[0], 'X');
     await flush();
     expect(last().sections[0].children[0].rows[0][0]).toBe('X');
+  });
+
+  it('tabela de dados: célula aceita lista com marcadores, negrito e itálico, e mostra como o aluno vê', async () => {
+    const { block, last } = setup(lessonWith([{ type: 'data_table', headers: ['A', 'B'], rows: [['', '2']] }]));
+    fireEvent.focus(within(block()).getAllByRole('textbox', { name: '—' })[0]);
+    const cell = within(block()).getAllByRole('textbox', { name: '—' })[0];
+    expect(cell.getAttribute('contenteditable')).toBe('true');
+    cell.innerHTML = '<div><strong>Foucault</strong> e o <em>corpo</em>:</div><ul><li>exército</li><li>escola</li></ul>';
+    fireEvent.input(cell);
+    fireEvent.blur(cell);
+    await flush();
+    expect(last().sections[0].children[0].rows[0][0]).toBe('**Foucault** e o *corpo*:\n• exército\n• escola');
+    // parado, a célula mostra a lista pronta (marcadores azuis), como na aula do aluno
+    expect(within(block()).getByText('exército')).toBeTruthy();
+    expect(block().querySelector('strong').textContent).toBe('Foucault');
+    expect(within(block()).getAllByText('●')).toHaveLength(2);
+  });
+
+  it('tabela comparativa: célula aceita lista com marcadores', async () => {
+    const { block, last } = setup(lessonWith([{ type: 'comparison_table', leftHeader: 'E', rightHeader: 'D', rows: [{ left: '', right: '' }] }]));
+    fireEvent.focus(within(block()).getAllByRole('textbox', { name: '—' })[1]);
+    const cell = within(block()).getAllByRole('textbox', { name: '—' })[1];
+    cell.innerHTML = '<ul><li>um</li><li><b>dois</b></li></ul>';
+    fireEvent.input(cell);
+    await flush();
+    expect(last().sections[0].children[0].rows[0]).toEqual({ left: '', right: '• um\n• **dois**' });
+  });
+
+  it('tabelas mostram negrito, itálico e lista na barra do componente', () => {
+    const { block, frame } = setup(lessonWith([{ type: 'data_table', headers: ['A'], rows: [['1']] }]));
+    fireEvent.mouseDown(frame());
+    const negrito = () => screen.getByRole('button', { name: 'Negrito (Ctrl+B)' });
+    expect(negrito().disabled).toBe(true);
+    fireEvent.focus(within(block()).getAllByRole('textbox', { name: '—' })[0]);
+    expect(negrito().disabled).toBe(false);
   });
 
   it('quiz: marca a alternativa correta e a resposta acompanha o texto editado', async () => {

@@ -20,6 +20,26 @@ describe('LessonRenderer', () => {
     expect(screen.getByText(SAMPLE_LESSON.titulo)).toBeInTheDocument();
   });
 
+  it('células das tabelas mostram negrito, itálico e lista com marcadores', () => {
+    const { container } = render(
+      <LessonRenderer
+        content={{
+          aula: '1', titulo: 'T', objetivo: '',
+          sections: [
+            { type: 'data_table', headers: ['A'], rows: [['**Foucault**\n• exército\n• escola']] },
+            { type: 'comparison_table', leftHeader: 'E', rightHeader: 'D', rows: [{ left: '*corpo*', right: '• fábrica\n• prisão' }] },
+          ],
+        }}
+      />,
+    );
+    expect(container.querySelector('strong').textContent).toBe('Foucault');
+    expect(container.querySelector('em').textContent).toBe('corpo');
+    ['exército', 'escola', 'fábrica', 'prisão'].forEach((t) => expect(screen.getByText(t)).toBeInTheDocument());
+    expect(screen.getAllByText('●')).toHaveLength(4);
+    expect(container.querySelector('table').textContent).not.toContain('•');
+    expect(screen.getByText('prisão').closest('.grid').textContent).not.toContain('•');
+  });
+
   it('has a default value factory for every catalog entry that includes its own type', () => {
     SECTION_CATALOG.forEach((definition) => {
       const data = definition.defaultData();
