@@ -290,6 +290,29 @@ describe('LessonBuilderV2 — editando dentro do próprio componente', () => {
     expect(within(block()).getAllByText('●')).toHaveLength(2);
   });
 
+  it.each([
+    ['linha do tempo', { type: 'timeline', items: [{ ano: '1', autor: 'A', evento: '' }] }, 'Descreva o evento (aparece ao abrir o marco)', (b) => b.items[0].evento],
+    ['caixa de referência', { type: 'reference_box', text: '', citation: '' }, 'Escreva a citação…', (b) => b.text],
+    ['quiz', { type: 'quiz', questions: [{ text: '', options: ['a', 'b'], correctAnswer: 'a' }] }, 'Escreva a pergunta…', (b) => b.questions[0].text],
+    ['chamada para ação', { type: 'cta', message: '', buttonLabel: '', href: '#' }, 'Mensagem da chamada', (b) => b.message],
+    ['folha de fórmulas', { type: 'formula_sheet', columns: '2', items: [{ name: 'n', latex: 'x', note: '' }] }, 'Observação (opcional)', (b) => b.items[0].note],
+    ['passo a passo (resposta)', { type: 'step_by_step', statement: 'e', steps: [], answer: '', answerLatex: '' }, 'Resposta final em texto (opcional)', (b) => b.answer],
+    ['teste de código (pergunta)', { type: 'code_quiz', question: '', code: '', language: 'python', options: ['a'], correct: '1', explanation: '' }, 'Pergunta (ex: O que este código imprime?)', (b) => b.question],
+  ])('%s: o texto aceita negrito, itálico e lista pela barra do componente', async (_nome, dados, campo, lido) => {
+    const { block, frame, last } = setup(lessonWith([dados]));
+    fireEvent.mouseDown(frame());
+    const negrito = () => screen.getByRole('button', { name: 'Negrito (Ctrl+B)' });
+    expect(negrito().disabled).toBe(true);
+    fireEvent.focus(within(block()).getByRole('textbox', { name: campo }));
+    expect(negrito().disabled).toBe(false);
+    const editor = within(block()).getByRole('textbox', { name: campo });
+    editor.innerHTML = '<div>veja <b>isto</b> e <i>aquilo</i>:</div><ul><li>um</li><li>dois</li></ul>';
+    fireEvent.input(editor);
+    fireEvent.blur(editor);
+    await flush();
+    expect(lido(last().sections[0].children[0])).toBe('veja **isto** e *aquilo*:\n• um\n• dois');
+  });
+
   it('tabelas mostram negrito, itálico e lista na barra do componente', () => {
     const { block, frame } = setup(lessonWith([{ type: 'data_table', headers: ['A'], rows: [['1']] }]));
     fireEvent.mouseDown(frame());
@@ -346,6 +369,7 @@ describe('LessonBuilderV2 — editando dentro do próprio componente', () => {
     fireEvent.click(within(block()).getByRole('button', { name: '+ Adicionar passo' }));
     await flush();
     expect(last().sections[0].children[0].steps).toHaveLength(1);
+    fireEvent.focus(within(block()).getByRole('textbox', { name: 'Resposta final em texto (opcional)' }));
     type(within(block()).getByRole('textbox', { name: 'Resposta final em texto (opcional)' }), '42');
     await flush();
     expect(last().sections[0].children[0].answer).toBe('42');

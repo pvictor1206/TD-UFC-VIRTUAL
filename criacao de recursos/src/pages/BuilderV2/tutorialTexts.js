@@ -87,6 +87,7 @@ export const HELP_V2 = {
     steps: [
       'Em cada marco, clique no selo para escrever o ano e ao lado para o autor ou título curto.',
       'Escreva a descrição embaixo. O aluno só vê essa parte ao abrir o marco.',
+      'Na descrição, para negrito ou lista: selecione o trecho e use os botões B e lista da barra do componente. A descrição já fica toda em itálico.',
       '"+ Adicionar marco" cria outro. Passe o mouse sobre um marco para mudar a ordem (↑ ↓) ou remover (✕).',
     ],
     tips: ['Ordene do mais antigo para o mais recente.', 'O ano pode ser texto, como "Séc. XIX" ou "1990-2000".'],
@@ -116,7 +117,11 @@ export const HELP_V2 = {
   reference_box: {
     what: 'Citação em caixa de destaque, com a fonte indicada abaixo.',
     when: 'Citar um autor, trecho de obra ou definição de um documento oficial.',
-    steps: ['Clique na caixa e cole ou escreva a citação.', 'Clique depois do travessão (—) e escreva a fonte: autor, obra e ano.'],
+    steps: [
+      'Clique na caixa e cole ou escreva a citação.',
+      'Para negrito ou lista: selecione o trecho e use os botões B e lista da barra do componente. A citação já fica toda em itálico.',
+      'Clique depois do travessão (—) e escreva a fonte: autor, obra e ano.',
+    ],
     tips: ['Copie a citação exatamente como no original.', 'Sempre preencha a fonte, para dar o crédito correto.'],
   },
   conclusion: {
@@ -133,7 +138,7 @@ export const HELP_V2 = {
     what: 'Perguntas de múltipla escolha: o aluno escolhe e vê na hora se acertou.',
     when: 'Fixar o conteúdo ao final de um tópico ou da aula.',
     steps: [
-      'Clique em "Escreva a pergunta…" e escreva o enunciado.',
+      'Clique em "Escreva a pergunta…" e escreva o enunciado. ' + FORMAT,
       'Escreva as alternativas. "+ Adicionar alternativa" cria mais uma.',
       'Clique no círculo (●) da alternativa certa: ela fica verde.',
       '"+ Adicionar pergunta" cria a próxima questão. O ✕ remove a pergunta ou a alternativa.',
@@ -144,7 +149,7 @@ export const HELP_V2 = {
     what: 'Caixa de destaque com uma mensagem e um botão que leva a um link.',
     when: 'Convidar o aluno a uma ação: responder um questionário, acessar um fórum, baixar um material.',
     steps: [
-      'Clique na parte de cima e escreva a mensagem.',
+      'Clique na parte de cima e escreva a mensagem. Para itálico ou lista, use os botões I e lista da barra do componente (a mensagem já fica toda em negrito).',
       'Clique na faixa do botão e escreva o texto dele (curto).',
       'Na linha 🔗 "Link do botão", logo abaixo, cole o endereço completo (https://…).',
     ],
@@ -171,6 +176,7 @@ export const HELP_V2 = {
     when: 'Resumos e "formulários" de consulta rápida (ex: derivadas básicas, constantes).',
     steps: [
       'Em cada cartão, clique no selo para o nome, na fórmula para editá-la e embaixo para a observação.',
+      'Na observação: ' + FORMAT.charAt(0).toLowerCase() + FORMAT.slice(1),
       '"+ Adicionar fórmula" cria outro cartão. Passe o mouse para mudar a ordem (‹ ›) ou remover (✕).',
       'Na engrenagem ⚙, escolha 1, 2 ou 3 colunas.',
     ],

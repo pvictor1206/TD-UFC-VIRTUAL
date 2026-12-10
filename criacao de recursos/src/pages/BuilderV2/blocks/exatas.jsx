@@ -40,7 +40,7 @@ export function FormulaSheetEditor({ block, onChange }) {
               <div className="w-full"><LatexSlot value={item.latex} onChange={(v) => list.patchItem(i, { latex: v })} /></div>
             </div>
             <div className="leading-snug text-ink/80" style={{ fontSize: '0.85em' }}>
-              <InlineText value={item.note} onChange={(v) => list.patchItem(i, { note: v })} placeholder="Observação (opcional)" className="block" />
+              <Rich value={item.note} onChange={(v) => list.patchItem(i, { note: v })} placeholder="Observação (opcional)" className="text-left leading-snug" />
             </div>
             <MoveButtons index={i} total={list.items.length} onMove={list.move} />
             <RemoveX onClick={() => list.remove(i)} title="Remover fórmula" />
@@ -85,7 +85,7 @@ export function StepByStepEditor({ block, onChange }) {
       <div className="mx-4 mb-4 rounded-[6px] bg-lav p-4 text-ink md:mx-5 md:mb-5">
         <span className="text-[0.68em] font-bold uppercase tracking-wide">Resposta</span>
         <div className="mt-1">
-          <InlineText value={block.answer} onChange={set('answer')} placeholder="Resposta final em texto (opcional)" className="block" />
+          <Rich value={block.answer} onChange={set('answer')} placeholder="Resposta final em texto (opcional)" className="text-left leading-relaxed" />
         </div>
         <LatexSlot value={block.answerLatex} onChange={set('answerLatex')} placeholder="Resposta final em fórmula (opcional)" />
       </div>

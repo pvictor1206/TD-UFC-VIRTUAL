@@ -38,15 +38,16 @@ export default function QuestionnairePrompt({
         "
         style={{ backgroundColor: topBgColor }}
       >
-        <p
+        {/* <div> (e não <p>): a mensagem pode ter lista */}
+        <div
           className="
             whitespace-pre-line font-bold text-center break-words leading-relaxed
             text-[length:var(--msg-fs-mob)] md:text-[length:var(--msg-fs-desk)]
           "
-          style={{ color: topTextColor }} 
+          style={{ color: topTextColor }}
         >
           {message}
-        </p>
+        </div>
       </div>
 
       {/* Botão */}

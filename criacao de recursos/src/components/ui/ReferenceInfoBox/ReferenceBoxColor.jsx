@@ -22,14 +22,27 @@ export default function ReferenceBoxColor({
         className="relative mx-auto max-w-3xl border-l-[6px] rounded-[6px] p-5 md:p-6"
         style={{ backgroundColor: bgColor, borderColor }}
       >
-        <p
-          className="
-            whitespace-pre-line italic leading-relaxed text-justify
-            text-[length:var(--ref-fs-mob)] md:text-[length:var(--ref-fs-desk)]
-          "
-          style={{ color: textColor }}
-          dangerouslySetInnerHTML={{ __html: quote }}
-        />
+        {/* `quote` em HTML (texto) ou já montado (React, pode ter lista) */}
+        {typeof quote === "string" ? (
+          <p
+            className="
+              whitespace-pre-line italic leading-relaxed text-justify
+              text-[length:var(--ref-fs-mob)] md:text-[length:var(--ref-fs-desk)]
+            "
+            style={{ color: textColor }}
+            dangerouslySetInnerHTML={{ __html: quote }}
+          />
+        ) : (
+          <div
+            className="
+              whitespace-pre-line italic leading-relaxed text-justify
+              text-[length:var(--ref-fs-mob)] md:text-[length:var(--ref-fs-desk)]
+            "
+            style={{ color: textColor }}
+          >
+            {quote}
+          </div>
+        )}
       </div>
     </div>
   );

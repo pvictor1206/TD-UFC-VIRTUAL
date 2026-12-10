@@ -13,7 +13,7 @@ export default function CodeQuiz({ question, code, language, options = [], corre
     <div className="my-4 rounded-[6px] border-2 border-lav bg-white overflow-hidden">
       <div className="bg-lav-soft p-4 md:p-5">
         <span className="rounded-full bg-lav px-2.5 py-1 text-[0.68em] font-bold uppercase tracking-wide text-ink">Teste o código</span>
-        {question && <p className="mt-3 font-semibold text-ink">{question}</p>}
+        {question && <FormattedText text={question} className="mt-3 font-semibold text-ink" />}
       </div>
       <div className="px-4 md:px-5 pt-4">
         <CodeBlock embedded code={code} language={language} />

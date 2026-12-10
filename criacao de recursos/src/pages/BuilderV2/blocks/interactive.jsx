@@ -1,5 +1,5 @@
 import { FaLink } from 'react-icons/fa';
-import { AddButton, Area, InlineText, LinkRow, RemoveX } from '../fields';
+import { AddButton, InlineText, LinkRow, RemoveX, Rich } from '../fields';
 import { listApi } from '../listOps';
 
 // Quiz, chamada para ação e link de acesso.
@@ -29,7 +29,7 @@ export function QuizEditor({ block, onChange }) {
               <p className="text-sm font-medium text-gray-600">Questão {qi + 1} de {total}</p>
               <p className="text-xs text-gray-400">Marque (●) a alternativa correta</p>
             </div>
-            <Area
+            <Rich
               value={q.text}
               onChange={(v) => patchQuestion(qi, { text: v })}
               placeholder="Escreva a pergunta…"
@@ -76,7 +76,7 @@ export function CtaEditor({ block, onChange }) {
       <section className="px-0 py-4">
         <div className="mx-auto flex w-full max-w-[720px] items-center justify-center rounded-t-[14px] bg-lav p-4 sm:w-4/5 sm:p-5 md:w-3/5 md:p-6">
           <div className="w-full">
-            <Area value={block.message} onChange={set('message')} placeholder="Mensagem da chamada" className="break-words text-center text-[17px] font-bold leading-relaxed text-ink" />
+            <Rich value={block.message} onChange={set('message')} placeholder="Mensagem da chamada" className="break-words text-center text-[17px] font-bold leading-relaxed text-ink" />
           </div>
         </div>
         <div className="mx-auto w-full max-w-[720px] sm:w-4/5 md:w-3/5">

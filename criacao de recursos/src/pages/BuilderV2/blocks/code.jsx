@@ -97,9 +97,9 @@ export function CodeQuizEditor({ block, onChange }) {
     <div className="my-4 overflow-hidden rounded-[6px] border-2 border-lav bg-white">
       <div className="bg-lav-soft p-4 md:p-5">
         <span className="rounded-full bg-lav px-2.5 py-1 text-[0.68em] font-bold uppercase tracking-wide text-ink">Teste o código</span>
-        <p className="mt-3 font-semibold text-ink">
-          <InlineText value={block.question} onChange={set('question')} placeholder="Pergunta (ex: O que este código imprime?)" className="block" />
-        </p>
+        <div className="mt-3 font-semibold text-ink">
+          <Rich value={block.question} onChange={set('question')} placeholder="Pergunta (ex: O que este código imprime?)" className="text-left" />
+        </div>
       </div>
       <div className="px-4 pt-4 md:px-5">
         <div className="overflow-hidden rounded-[8px] border border-[#2d2a52]">

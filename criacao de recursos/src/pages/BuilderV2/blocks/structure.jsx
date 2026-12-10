@@ -1,5 +1,5 @@
 import { GoChevronDown } from 'react-icons/go';
-import { AddButton, Area, InlineText, MoveButtons, RemoveX, Rich } from '../fields';
+import { AddButton, InlineText, MoveButtons, RemoveX, Rich } from '../fields';
 import { listApi } from '../listOps';
 
 // Acordeões, cards, linha do tempo e tabelas: mesmo desenho do que o aluno vê, editados no lugar.
@@ -77,7 +77,7 @@ export function TimelineEditor({ block, onChange }) {
                 </span>
               </div>
               <div className="mt-3 border-t border-lav pt-3 italic text-ink/80">
-                <Area value={item.evento} onChange={(v) => list.patchItem(i, { evento: v })} placeholder="Descreva o evento (aparece ao abrir o marco)" className="italic" />
+                <Rich value={item.evento} onChange={(v) => list.patchItem(i, { evento: v })} placeholder="Descreva o evento (aparece ao abrir o marco)" className="italic" />
               </div>
               <MoveButtons index={i} total={list.items.length} onMove={list.move} vertical />
               <RemoveX onClick={() => list.remove(i)} title="Remover marco" />

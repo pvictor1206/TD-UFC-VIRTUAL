@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import LessonRenderer from './LessonRenderer';
 import { SECTION_CATALOG } from './sectionCatalog';
@@ -54,6 +54,24 @@ describe('LessonRenderer', () => {
     expect(screen.getAllByText('●')).toHaveLength(2);
     expect(screen.getByText('Yuk Hui')).toBeInTheDocument();
     expect(container.querySelector('p p, p div')).toBeNull(); // nada de bloco dentro de <p>
+  });
+
+  it.each([
+    ['linha do tempo', (T) => ({ type: 'timeline', items: [{ ano: '1990', autor: 'A', evento: T }] })],
+    ['caixa de referência', (T) => ({ type: 'reference_box', text: T, citation: 'Fonte, 2005' })],
+    ['quiz', (T) => ({ type: 'quiz', questions: [{ text: T, options: ['x'], correctAnswer: 'x' }] })],
+    ['chamada para ação', (T) => ({ type: 'cta', message: T, buttonLabel: 'ir', href: '#' })],
+    ['teste de código', (T) => ({ type: 'code_quiz', question: T, code: 'print(1)', language: 'python', options: ['1'], correct: '1', explanation: '' })],
+  ])('%s mostra negrito e lista com marcadores', (nome, bloco) => {
+    const { container } = render(
+      <LessonRenderer showAccessibilityControls={false} content={{ aula: '1', titulo: 'T', objetivo: '', sections: [bloco('veja **isto**:\n• um\n• dois')] }} />,
+    );
+    if (nome === 'linha do tempo') fireEvent.click(screen.getByRole('button', { name: /Revelar detalhes/ }));
+    expect(container.querySelector('strong').textContent).toBe('isto');
+    expect(screen.getAllByText('●')).toHaveLength(2);
+    expect(screen.getByText('um').textContent).toBe('um');
+    expect(container.querySelector('p p, p div')).toBeNull(); // nada de bloco dentro de <p>
+    if (nome === 'caixa de referência') expect(screen.getByText('— Fonte, 2005')).toBeInTheDocument();
   });
 
   it('has a default value factory for every catalog entry that includes its own type', () => {

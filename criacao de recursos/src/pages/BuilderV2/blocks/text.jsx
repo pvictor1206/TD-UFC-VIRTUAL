@@ -1,4 +1,4 @@
-import { AddButton, Area, InlineText, RemoveX, Rich } from '../fields';
+import { AddButton, InlineText, RemoveX, Rich } from '../fields';
 import { listApi } from '../listOps';
 
 // Componentes de texto e destaque, desenhados como o aluno vê e editados no próprio lugar.
@@ -74,7 +74,7 @@ export function ReferenceBoxEditor({ block, onChange }) {
     <section className="my-8">
       <div className="my-4">
         <div className="relative mx-auto max-w-3xl rounded-[6px] border-l-[6px] border-lav-bar bg-lav-soft p-5 md:p-6">
-          <Area value={block.text} onChange={set('text')} placeholder="Escreva a citação…" className="italic leading-relaxed text-justify text-[15px] text-ink" />
+          <Rich value={block.text} onChange={set('text')} placeholder="Escreva a citação…" className="italic leading-relaxed text-justify text-[15px] text-ink" />
           <div className="text-[0.85em] text-ink/75">
             — <InlineText value={block.citation} onChange={set('citation')} placeholder="Fonte / autor" className="inline-block min-w-[6rem]" />
           </div>

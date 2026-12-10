@@ -196,7 +196,7 @@ export function renderSection(section, index) {
       if (!section.items || section.items.length === 0) return null;
       return (
         <section key={index} className="my-12">
-          <Timeline items={section.items} />
+          <Timeline items={section.items.map((item) => ({ ...item, evento: <FormattedText text={item.evento} /> }))} />
         </section>
       );
 
@@ -226,18 +226,26 @@ export function renderSection(section, index) {
         </section>
       );
 
-    case 'reference_box': {
-      // O componente de UI só recebe `quote`; incorporamos a citação/fonte
-      // no próprio HTML para não perder a informação (ver docs/CONSTRUTOR-DE-AULAS.md).
-      const quoteHtml = section.citation
-        ? `${(section.text || '').trimEnd()}<br/><span style="font-size:0.85em;font-style:normal;opacity:0.75">— ${section.citation}</span>`
-        : (section.text || '').trimEnd();
+    case 'reference_box':
+      // O componente de UI só recebe `quote`; a citação/fonte vai junto, logo abaixo do texto
+      // (ver docs/CONSTRUTOR-DE-AULAS.md).
       return (
         <section key={index} className="my-8">
-          <ReferenceBoxColor quote={quoteHtml} />
+          <ReferenceBoxColor
+            quote={
+              <>
+                <FormattedText text={section.text} />
+                {section.citation && (
+                  <span
+                    style={{ fontSize: '0.85em', fontStyle: 'normal', opacity: 0.75 }}
+                    dangerouslySetInnerHTML={{ __html: `— ${section.citation}` }}
+                  />
+                )}
+              </>
+            }
+          />
         </section>
       );
-    }
 
     case 'conclusion':
       return (
@@ -250,14 +258,14 @@ export function renderSection(section, index) {
       if (!section.questions || section.questions.length === 0) return null;
       return (
         <section key={index} className="my-12">
-          <InteractiveQuiz questions={section.questions} />
+          <InteractiveQuiz questions={section.questions.map((q) => ({ ...q, text: <FormattedText text={q.text} /> }))} />
         </section>
       );
 
     case 'cta':
       return (
         <div key={index} className="my-4">
-          <QuestionnairePrompt message={section.message} buttonLabel={section.buttonLabel} href={section.href} />
+          <QuestionnairePrompt message={<FormattedText text={section.message} />} buttonLabel={section.buttonLabel} href={section.href} />
         </div>
       );
 
